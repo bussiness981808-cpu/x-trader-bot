@@ -78,6 +78,7 @@ body{background:radial-gradient(circle at top left,#1b1040 0%,transparent 35%),r
 </div>
 
 <script>
+// Turant load karne ke liye Telegram WebApp ready
 try{ if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();} }catch(e){}
 
 const digitEl=document.getElementById("digit"),timerEl=document.getElementById("timer"),periodEl=document.getElementById("period"),labelEl=document.getElementById("label"),predictBtn=document.getElementById("predictBtn"),autoBtn=document.getElementById("autoBtn"),clearBtn=document.getElementById("clearBtn"),unlockBtn=document.getElementById("unlockBtn"),historyList=document.getElementById("historyList"),historyStatus=document.getElementById("historyStatus");
@@ -121,8 +122,10 @@ function updateTimer(){
 }
 setInterval(updateTimer,1000);updateTimer();
 
+// FIX: Fetch API ko setTimeout se call kiya taaki page load block na ho
 const API_URL="https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
 let isFetching=false;
+
 async function fetchHistory(){
   if(isFetching)return; isFetching=true;
   try{
@@ -140,10 +143,15 @@ async function fetchHistory(){
   }catch(e){
     historyStatus.innerText="API CONNECTION ERROR";
     historyStatus.style.color="#ff4dbe";
-  }finally{isFetching=false;}
+  }finally{
+    isFetching=false;
+    setTimeout(fetchHistory, 5000); 
+  }
 }
+
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);}
-fetchHistory();setInterval(fetchHistory,5000);
+
+setTimeout(fetchHistory, 1000);
 </script>
 </body>
 </html>
