@@ -4,7 +4,7 @@ from io import BytesIO
 from PIL import Image
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse
 import uvicorn
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, InputFile, WebAppInfo
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, MessageHandler, filters, ContextTypes, ConversationHandler
@@ -12,10 +12,9 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Mess
 load_dotenv()
 
 # ==========================================
-# YAHAN APNA BOT USERNAME DALO (bina @ ke)
+# SETTINGS
 # ==========================================
-BOT_USERNAME = "Numberhackbuy_bot" 
-
+BOT_USERNAME = "Numberhackbuy_bot"
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "7142188619"))
 UPI_ID = os.getenv("UPI_ID", "BHARATPE2G0W0I1W6R16196@unitype")
@@ -29,6 +28,230 @@ APPROVED = {}
 
 api = FastAPI()
 telegram_app = None
+
+# ==========================================
+# LOGIN HTML (Jo aapne diya hai)
+# ==========================================
+LOGIN_HTML = """
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>X TRADER AI LOGIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {--bg:#050816;--primary:#7c3aed;--secondary:#00e5ff;--pink:#ff3cac;--green:#6cff32;--soft:#9aa4b2;}
+* {margin:0;padding:0;box-sizing:border-box;}
+html {min-height:100%;overflow-y:auto;}
+body {min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;overflow-x:hidden;overflow-y:auto;padding:10px;font-family:Inter,sans-serif;background:radial-gradient(circle at top left,#27104a 0%,transparent 35%),radial-gradient(circle at bottom right,#001f3f 0%,transparent 40%),var(--bg);color:white;}
+.phone {width:min(390px,95vw);height:min(820px,95dvh);min-height:400px;background:rgba(12,16,28,.95);border-radius:34px;border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);box-shadow:0 0 50px rgba(124,58,237,.35),inset 0 0 40px rgba(255,255,255,.03);overflow:hidden;position:relative;flex-shrink:0;}
+.punch {position:absolute;top:12px;left:50%;transform:translateX(-50%);width:130px;height:28px;border-radius:20px;background:#0a0f1f;z-index:5;}
+.camera {position:absolute;top:20px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#00e5ff,#7c3aed);box-shadow:0 0 10px #00e5ff;z-index:6;}
+.screen {position:absolute;inset:55px 14px 14px;border-radius:26px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#7c3aed #111827;background:linear-gradient(180deg,#111827,#0a0f1c);padding:26px 22px;}
+.screen::-webkit-scrollbar {width:5px;}
+.screen::-webkit-scrollbar-track {background:#111827;}
+.screen::-webkit-scrollbar-thumb {background:linear-gradient(#7c3aed,#00e5ff);border-radius:10px;}
+.logo-box {width:85px;height:85px;border-radius:24px;margin:auto;background:linear-gradient(135deg,var(--primary),var(--secondary),var(--pink));display:flex;justify-content:center;align-items:center;box-shadow:0 0 35px rgba(124,58,237,.5);animation:float 3s ease-in-out infinite;}
+@keyframes float {0%,100% {transform:translateY(0px);}50% {transform:translateY(-8px);}}
+.logo-box span {font-family:Orbitron;font-size:30px;font-weight:800;}
+.title {margin-top:22px;text-align:center;font-family:Orbitron;font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--secondary),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.subtitle {text-align:center;margin-top:8px;color:var(--soft);font-size:13px;}
+.card {margin-top:30px;padding:22px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.05);}
+label {display:block;margin-bottom:8px;font-size:13px;color:#c9d1e8;}
+.input {height:56px;border-radius:16px;display:flex;align-items:center;padding:0 18px;background:#0c1325;border:1px solid rgba(255,255,255,.05);transition:.25s;}
+.input:focus-within {border-color:var(--secondary);box-shadow:0 0 15px rgba(0,229,255,.25);}
+.input input {width:100%;border:none;outline:none;background:transparent;color:white;font-size:15px;}
+.input input::placeholder {color:#7682a2;}
+.btn {width:100%;height:54px;border:none;border-radius:18px;cursor:pointer;font-weight:800;font-size:14px;margin-top:16px;transition:.25s;}
+.btn:hover {transform:translateY(-2px) scale(1.02);}
+.btn:disabled {opacity:.6;cursor:not-allowed;transform:none;}
+.primary {color:white;background:linear-gradient(135deg,var(--primary),var(--pink));box-shadow:0 0 24px rgba(255,60,172,.35);}
+.success-card {display:none;margin-top:24px;padding:22px;border-radius:22px;text-align:center;background:linear-gradient(135deg,rgba(108,255,50,.12),rgba(0,229,255,.08));border:1px solid rgba(108,255,50,.25);}
+.success-card h2 {font-size:20px;margin-bottom:10px;color:var(--green);}
+.success-card p {color:#c8ffd7;font-size:14px;line-height:1.6;}
+.toast {position:absolute;left:50%;transform:translateX(-50%);bottom:22px;min-width:250px;max-width:90%;padding:14px 18px;border-radius:16px;background:#101827;border:1px solid rgba(255,255,255,.08);color:white;text-align:center;display:none;z-index:10;}
+.toast.error {border-color:#ff3c7c;color:#ffd6e4;}
+@media(max-height:550px) {body {align-items:flex-start;}.phone {height:95dvh;}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="punch"></div>
+  <div class="camera"></div>
+  <div class="screen">
+    <div class="logo-box"><span>X</span></div>
+    <div class="title">X TRADER AI</div>
+    <div class="subtitle">SECURE LOGIN SYSTEM</div>
+    <div class="card">
+      <label>ENTER LICENSE KEY</label>
+      <div class="input">
+        <input id="loginKey" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off">
+      </div>
+      <button class="btn primary" id="loginBtn">LOGIN NOW</button>
+      <div class="success-card" id="successCard">
+        <h2>KEY NOT ACTIVATED</h2>
+        <p id="successText">This key is not activated yet.<br><br>Click below to activate 👇</p>
+        <button class="btn primary" id="activateBtn">ACTIVATE</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module">
+// Koi Firebase nahi, direct bot ki key check karega
+const toast = document.getElementById("toast");
+const successCard = document.getElementById("successCard");
+const loginBtn = document.getElementById("loginBtn");
+const loginKey = document.getElementById("loginKey");
+const CORRECT_KEY = "6acd32"; // Bot wali key
+
+function showToast(msg,error=false) {
+  toast.innerText = msg;
+  toast.classList.toggle("error", error);
+  toast.style.display = "block";
+  setTimeout(()=>{toast.style.display = "none";}, 2500);
+}
+
+async function login() {
+  const key = loginKey.value.trim();
+  if(!key) { showToast("Please Enter Key", true); return; }
+  
+  loginBtn.innerText = "VERIFYING...";
+  loginBtn.disabled = true;
+
+  // Check if key is correct
+  if (key === CORRECT_KEY) {
+    showToast("Key Verified! Opening App...");
+    setTimeout(()=>{
+      window.location.href = window.location.href.split('?')[0] + "?verified=true";
+    }, 1000);
+  } else {
+    showToast("Invalid License Key", true);
+    loginBtn.disabled = false;
+    loginBtn.innerText = "LOGIN NOW";
+  }
+}
+
+loginBtn.addEventListener("click", login);
+loginKey.addEventListener("keypress", e=>{ if(e.key === "Enter") { login(); }});
+</script>
+</body>
+</html>
+"""
+
+# ==========================================
+# PREMIUM HACK HTML (Prediction App)
+# ==========================================
+PREMIUM_HTML = """
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Number Hack — Premium</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060816;--card:#0f1729;--card2:#111c33;--primary:#7c4dff;--secondary:#00e5ff;--pink:#ff4dbe;--soft:#9aa4c7;--green:#00e676;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:radial-gradient(circle at top left,#1b1040 0%,transparent 35%),radial-gradient(circle at bottom right,#001f3f 0%,transparent 35%),var(--bg);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;font-family:Inter,sans-serif;color:white;padding:15px;padding-top:30px;}
+.phone{width:360px;max-width:100%;border-radius:28px;padding:18px;background:rgba(16,22,40,.95);border:1px solid rgba(255,255,255,.08);box-shadow:0 0 40px rgba(0,230,118,.35);}
+.header{display:flex;justify-content:center;margin-bottom:18px;}
+.server-status{display:flex;align-items:center;gap:9px;padding:13px 22px;border-radius:13px;background:rgba(0,230,118,.10);border:1px solid rgba(0,230,118,.4);color:#00e676;font-family:Orbitron,sans-serif;font-size:18px;font-weight:800;letter-spacing:1px;box-shadow:0 0 20px rgba(0,230,118,.2);}
+.online-dot{width:9px;height:9px;border-radius:50%;background:#00e676;box-shadow:0 0 12px #00e676;animation:onlinePulse 1.2s infinite;}
+@keyframes onlinePulse{0%,100%{opacity:1}50%{opacity:.35}}
+.panel{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:24px;padding:20px;border:1px solid rgba(255,255,255,.05);}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.period{font-family:Orbitron,sans-serif;font-size:12px;color:var(--secondary);}
+.period span{display:block;color:white;font-size:15px;margin-top:6px;word-break:break-all;}
+.timer{font-family:Orbitron,sans-serif;font-size:22px;color:var(--pink);white-space:nowrap;}
+.circle-wrap{margin:28px 0;display:flex;flex-direction:column;align-items:center;}
+.ring{width:220px;height:220px;border-radius:50%;position:relative;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--primary),var(--secondary),var(--pink)) border-box;border:4px solid transparent;display:flex;justify-content:center;align-items:center;box-shadow:0 0 25px rgba(0,230,118,.5);animation:rotateGlow 5s linear infinite;}
+@keyframes rotateGlow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+.ring::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#09101f;}
+.digit{position:relative;z-index:2;font-size:48px;font-family:Orbitron,sans-serif;font-weight:800;background:linear-gradient(180deg,var(--green),white);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.label-pill{margin-top:18px;padding:10px 18px;border-radius:999px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.4);color:var(--green);font-size:12px;font-weight:700;text-align:center;}
+.actions{display:flex;flex-direction:column;gap:14px;}
+.predict{padding:14px;border:none;border-radius:16px;font-weight:800;font-size:15px;cursor:pointer;color:white;background:linear-gradient(135deg,#00e676,#00b0ff);box-shadow:0 0 20px rgba(0,230,118,.5);font-family:Inter,sans-serif;}
+.small-row{display:flex;gap:12px;}
+.auto,.clear{flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:white;font-weight:700;cursor:pointer;}
+.auto.on{background:linear-gradient(135deg,#00e676,#00b0ff);}
+.history{margin-top:18px;padding:16px;background:linear-gradient(180deg,#111c33,#0b1223);border:1px solid rgba(0,229,255,.18);border-radius:20px;}
+.history-title{font-family:Orbitron,sans-serif;font-size:14px;font-weight:800;text-align:center;color:#00e5ff;margin-bottom:16px;}
+.history-head,.history-row{display:grid;grid-template-columns:1fr 75px;gap:8px;padding:12px 8px;}
+.history-head{color:#9aa4c7;font-size:10px;font-weight:800;border-bottom:1px solid #26334d;}
+.history-row{color:white;font-size:11px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06);}
+.history-row:last-child{border-bottom:none;}
+.history-row span:last-child{color:#00e5ff;font-family:Orbitron,sans-serif;font-size:16px;text-align:center;}
+.loading{padding:20px 5px;text-align:center;color:#9aa4c7;font-size:12px;}
+.history-status{text-align:center;font-size:10px;color:#9aa4c7;margin-top:12px;}
+.footer{text-align:center;margin-top:16px;color:var(--soft);font-size:10px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header"><div class="server-status"><span class="online-dot"></span> PREMIUM ACTIVE</div></div>
+  <div class="panel">
+    <div class="toprow">
+      <div class="period">PERIOD: <span id="period">WAITING...</span></div>
+      <div class="timer" id="timer">00:60</div>
+    </div>
+    <div class="circle-wrap">
+      <div class="ring"><div class="digit" id="digit">?</div></div>
+      <div class="label-pill" id="label">✅ UNLOCKED — PREMIUM</div>
+    </div>
+    <div class="actions">
+      <button class="predict" id="predictBtn">PREDICT NUMBER</button>
+      <div class="small-row">
+        <button class="auto" id="autoBtn">AUTO MODE</button>
+        <button class="clear" id="clearBtn">CLEAR</button>
+      </div>
+    </div>
+  </div>
+  <div class="history">
+    <div class="history-title">LAST 10 RESULT</div>
+    <div class="history-head"><span>PERIOD NUMBER</span><span style="text-align:center">RESULT</span></div>
+    <div id="historyList"><div class="loading">Loading results...</div></div>
+    <div class="history-status" id="historyStatus">CONNECTING...</div>
+  </div>
+  <div class="footer">TELEGRAM : @DESIBILLAL1</div>
+</div>
+
+<script>
+try{ if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();} }catch(e){}
+const digitEl=document.getElementById("digit"),timerEl=document.getElementById("timer"),periodEl=document.getElementById("period"),labelEl=document.getElementById("label"),predictBtn=document.getElementById("predictBtn"),autoBtn=document.getElementById("autoBtn"),clearBtn=document.getElementById("clearBtn"),historyList=document.getElementById("historyList"),historyStatus=document.getElementById("historyStatus");
+let autoMode=false,lastAutoMinute=-1;
+
+function makePrediction(){
+  const num=Math.floor(Math.random()*10);
+  digitEl.innerText=num;
+  labelEl.innerText="✅ PREDICTION READY";
+  labelEl.style.color="#00e676";
+}
+predictBtn.addEventListener("click",makePrediction);
+autoBtn.addEventListener("click",()=>{autoMode=!autoMode;if(autoMode){autoBtn.innerText="AUTO ON";autoBtn.classList.add("on");makePrediction();}else{autoBtn.innerText="AUTO MODE";autoBtn.classList.remove("on");}});
+clearBtn.addEventListener("click",()=>{digitEl.innerText="?";labelEl.innerText="✅ UNLOCKED — PREMIUM";});
+
+function updateTimer(){
+  const now=new Date(),seconds=now.getSeconds(),remaining=60-seconds;
+  timerEl.innerText=`00:${String(remaining).padStart(2,"0")}`;
+  const Y=now.getUTCFullYear(),M=String(now.getUTCMonth()+1).padStart(2,"0"),D=String(now.getUTCDate()).padStart(2,"0");
+  const totalMinutes=now.getUTCHours()*60+now.getUTCMinutes();
+  periodEl.innerText=`${Y}${M}${D}1000${10001+totalMinutes}`;
+  if(autoMode&&seconds===0&&lastAutoMinute!==totalMinutes){lastAutoMinute=totalMinutes;makePrediction();}
+}
+setInterval(updateTimer,1000);updateTimer();
+
+const API_URL="https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";let isFetching=false;
+async function fetchHistory(){if(isFetching)return; isFetching=true;try{const r=await fetch(`${API_URL}?ts=${Date.now()}`,{cache:"no-store"});const d=await r.json();const results=d?.data?.list||d?.data?.records||d?.list||[];if(!Array.isArray(results)||!results.length)throw new Error("No data");historyList.innerHTML=results.slice(0,10).map(item=>{const period=item.issueNumber??item.issue??item.period??"--";const result=item.number??item.result??item.openNumber??"--";return `<div class="history-row"><span>${escapeHTML(period)}</span><span>${escapeHTML(result)}</span></div>`;}).join("");historyStatus.innerText="● LIVE DATA CONNECTED";historyStatus.style.color="#00e676";}catch(e){historyStatus.innerText="API ERROR";historyStatus.style.color="#ff4dbe";}finally{isFetching=false;}}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);}
+fetchHistory();setInterval(fetchHistory,5000);
+</script>
+</body>
+</html>
+"""
 
 # ---------- QR Generator ----------
 def generate_qr(amount: int, note: str) -> BytesIO:
@@ -62,19 +285,18 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ---------- Routes ----------
 @api.get("/miniapp", response_class=HTMLResponse)
 async def serve_miniapp():
-    # Ye miniapp.html file ko serve karega jo aapke GitHub folder me hai
     with open("miniapp.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 @api.get("/premium", response_class=HTMLResponse)
-async def serve_premium(uid: int = 0, key: str = ""):
+async def serve_premium(uid: int = 0, key: str = "", verified: str = "false"):
     if uid in APPROVED and APPROVED[uid] == key:
-        # Ye hack_demo.html file ko serve karega (jo premium unlocked app hai)
-        with open("hack_demo.html", "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read())
-    # Agar key galat ho to wapas demo bhej do
-    with open("miniapp.html", "r", encoding="utf-8") as f:
-        return HTMLResponse(content=f.read())
+        # Login Page check
+        if verified == "true":
+            return HTMLResponse(content=PREMIUM_HTML)
+        else:
+            return HTMLResponse(content=LOGIN_HTML)
+    return HTMLResponse(content="Invalid Key")
 
 @api.post("/webhook/manual")
 async def manual_payment(request: Request):
